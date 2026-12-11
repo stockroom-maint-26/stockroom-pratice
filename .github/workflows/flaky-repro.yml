@@ -1,0 +1,22 @@
+name: Flaky repro
+on:
+  push:
+    branches: ["investigate/**"]
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+        workers: [1, 8]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest pytest-repeat
+      - run: pytest -q --count 50 tests/test_inventory.py::test_parallel_orders_never_oversell
+        env:
+          RESERVE_WORKERS: ${{ matrix.workers }}
