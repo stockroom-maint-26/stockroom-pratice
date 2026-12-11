@@ -19,7 +19,7 @@ class Inventory:
         reservation_id = uuid.uuid4().hex
         with self._lock:
             if self.available(sku) < qty:
-            return False
+                return False
         
             self.ledger.append((reservation_id, sku, qty))
             self._stock[sku] = self.available(sku) - qty
